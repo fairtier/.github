@@ -1,6 +1,6 @@
 name: Claude Code (reusable)
 
-# One copy of the Claude Code job for all ten fairtier repos. Each repo holds a
+# One copy of the Claude Code job for every fairtier repo. Each repo holds a
 # thin `.github/workflows/claude.yml` that declares triggers and permissions and
 # then calls this — so "what Claude may do" is changed here, once, while "when
 # Claude wakes up" stays visible in the repo it affects.
@@ -18,8 +18,9 @@ name: Claude Code (reusable)
 # Being public, the workflow can be called by any repository, and it then runs
 # in the caller's context: the `github` context, the GITHUB_TOKEN and its
 # permissions, and the secrets are all the caller's. A fork of a fairtier repo
-# inherits a caller that resolves here, tracks this repo's master, and fails at
-# the Claude step until the fork has a CLAUDE_CODE_OAUTH_TOKEN secret of its
+# inherits a caller that resolves here and tracks this repo's master. Forks run
+# no workflows until their owner enables Actions; once they do, the job fails
+# at the Claude step until the fork has a CLAUDE_CODE_OAUTH_TOKEN secret of its
 # own (or deletes the file).
 
 on:
@@ -47,7 +48,7 @@ jobs:
     # The association fallback chain is safe for all four events: `comment` is
     # null outside the two comment events, `review` is null outside
     # pull_request_review, so each event lands on its own author. The gate
-    # matters because `issue_comment` on a fork PR runs with this repo's write
+    # matters because `issue_comment` on a fork PR runs with the caller's write
     # token.
     if: |
       (
