@@ -5,13 +5,22 @@ name: Claude Code (reusable)
 # then calls this — so "what Claude may do" is changed here, once, while "when
 # Claude wakes up" stays visible in the repo it affects.
 #
-# This repo is private, which only works because Settings -> Actions -> General
-# -> Access is set to "Accessible from repositories in the fairtier
-# organization". Setting that back to "Not accessible" breaks every caller, and
-# the failure surfaces in the caller repo rather than here. Note that nine of
-# the ten callers are public: a customer who forks one of them inherits a
-# workflow pointing at a repo they cannot read, and it errors until they delete
-# the file.
+# This repo is public, and that is what lets the public callers use it: GitHub
+# lets a public repository call only reusable workflows that are public (or in
+# the same repository), while a private caller may call public and private
+# ones. No access setting on this repo is involved; the "Access" setting under
+# Settings -> Actions -> General exists only for private and internal
+# repositories. What callers do need is an Actions policy, theirs and the
+# organization's, that allows reusable workflows. Making this repo private
+# again would break every public caller, and the failure would surface in the
+# caller repo rather than here.
+#
+# Being public, the workflow can be called by any repository, and it then runs
+# in the caller's context: the `github` context, the GITHUB_TOKEN and its
+# permissions, and the secrets are all the caller's. A fork of a fairtier repo
+# inherits a caller that resolves here, tracks this repo's master, and fails at
+# the Claude step until the fork has a CLAUDE_CODE_OAUTH_TOKEN secret of its
+# own (or deletes the file).
 
 on:
   workflow_call:
