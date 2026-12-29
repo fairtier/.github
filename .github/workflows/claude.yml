@@ -64,6 +64,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Since v1.0.288 the action skips pull requests from forks by default
+      # (input `allow_fork_prs`), so an @claude mention on an outside
+      # contributor's PR does nothing even from a member. Since v1.0.273
+      # sessions run in auto mode and code-running commands are denied on PRs
+      # whose author lacks write access.
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
